@@ -3,8 +3,6 @@
 Mandatkollen är ett verktyg för att underlätta för medborgare, journalister och analytiker att visualisera och dra slutsatser kring de parlamentariska effekterna av olika hypotetiska valresultat.
 Du får gärna använda skärmdumpar från Mandatkollen i egna poster och artiklar så länge du anger källan.
 
-[![Build & Deploy to Dev](https://github.com/Iteam1337/mandatkollen/actions/workflows/publish.yml/badge.svg)](https://github.com/Iteam1337/mandatkollen/actions/workflows/publish.yml)
-
 ## Så funkar det
 
 I visualiseringen fördelas mandaten över Riksdagens 349 platser utifrån ett hypotetiskt valresultat som du bestämmer. Om du flyttar ett reglage för ett parti så anpassas alla de andra partiernas andelar proportionerligt.
@@ -27,11 +25,22 @@ För att få igång utecklingsmiljön lokalt behöver du bara köra följande ko
     npm install
     npm run dev
 
-Vi använder oss av Vite som bygger och slår ihop alla js och css filer till ett paket. I produktion körs applikationen i Docker i Kubernetes och den miljön konfigureras enklast genom att köra följande:
+Vi använder oss av Vite som bygger och slår ihop alla js och css filer till ett paket.
 
-    skaffold run
+## Drift
 
-Applikationen byggs med hjälp av Github Actions som sammanställer en deployment som automatiskt hämtas av det Kuberneteskluster som kör applikationen via FluxCD.
+Sajten kör i Iteams Kuberneteskluster kluster1 sedan 2026-12-03.
+
+- Vid push till `main` höjer Github Actions versionen och bygger imagen `ghcr.io/iteam1337/mandatkollen:<version>`.
+- En ny version driftsätts genom en merge request i Iteams repo för klustret, som byter versionen. FluxCD lägger sedan på den. Inget driftsätts automatiskt.
+- Kontroll efter driftsättning: `curl https://www.mandatkollen.se/version.json` visar version och commit. `/healthz` svarar `ok`.
+
+Imagen kör utan root på port 8080. Prova den lokalt:
+
+    docker build -t mandatkollen .
+    docker run --rm -p 8080:8080 mandatkollen
+
+Mappen `k8s/` är från en tidigare driftmiljö och används inte längre. `docker-compose.yml` användes av den tidigare driften hos Elestio.
 
 ## Avsändare
 
