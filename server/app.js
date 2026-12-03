@@ -4,9 +4,26 @@ import apicache from 'apicache'
 import cheerio from 'cheerio'
 import { getParties } from './valnatt.js'
 import staticGzip from 'express-static-gzip'
+import { readFileSync } from 'node:fs'
 
 const app = express()
 const cache = apicache.middleware
+
+// Version för besiktning efter driftsättning. Filen skrivs vid bygget av imagen.
+let version = { version: 'okand' }
+try {
+  version = JSON.parse(readFileSync('version.json', 'utf8'))
+} catch {
+  // Lokal körning utan bygge: ingen fil.
+}
+
+// Hälsokontroll och version. Ligger först så att de inte berörs av
+// omdirigeringen till www eller av cachen för statiska filer.
+app.get('/healthz', (req, res) => res.type('text/plain').send('ok\n'))
+app.get('/version.json', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
+  res.json(version)
+})
 
 // Redirect apex -> www (www är den kanoniska adressen)
 app.use((req, res, next) => {

@@ -2,3 +2,6 @@ node_modules/
 k8s/
 kustomize/
 .skaffold/
+.git/
+.github/
+.claude/
